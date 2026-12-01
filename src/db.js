@@ -105,12 +105,19 @@ export class LocalAdapter {
     this.clave = clave;
   }
 
+  #listeners = new Set(); // observadores locales (tiempo real en modo sin Firebase)
+
   #leerTodo() {
     try { return JSON.parse(localStorage.getItem(this.clave)) ?? []; } catch { return []; }
   }
 
   #escribirTodo(lista) {
     try { localStorage.setItem(this.clave, JSON.stringify(lista)); } catch { /* sin espacio o bloqueado */ }
+    this.#notificar();
+  }
+
+  #notificar() {
+    for (const cb of this.#listeners) { try { cb(); } catch { /* ignorar errores de observadores */ } }
   }
 
   async listar() { return this.#leerTodo().map((p) => ({ ...p, precio: Number(p.precio) })); }
@@ -146,7 +153,11 @@ export class LocalAdapter {
     });
   }
 
-  suscribir() { return () => {}; }
+  // Observer local: avisa a los suscriptores tras cada cambio; devuelve la cancelación.
+  suscribir(callback) {
+    this.#listeners.add(callback);
+    return () => this.#listeners.delete(callback);
+  }
 
   async sesion() { return null; }
   async iniciarSesion() { throw new Error('Firebase no está configurado.'); }
@@ -164,11 +175,15 @@ export class ProductoRepository {
   // Solo la base local se siembra desde el código; Firestore se siembra con scripts/seed.mjs
   async inicializar(semilla = CATALOGO_BASE) {
     if (this.remoto) return;
-    if (await this.adapter.contar() > 0) return;
-    for (const producto of semilla) {
-      const { id, ...datos } = producto;
-      await this.adapter.guardar({ ...datos, id });
-    }
+    if (this._sembrado) return this._sembrado; // evita sembrar dos veces en paralelo
+    this._sembrado = (async () => {
+      if (await this.adapter.contar() > 0) return;
+      for (const producto of semilla) {
+        const { id, ...datos } = producto;
+        await this.adapter.guardar({ ...datos, id });
+      }
+    })();
+    return this._sembrado;
   }
 
   listar() { return this.adapter.listar(); }

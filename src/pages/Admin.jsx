@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ProductoRepository } from '../db.js';
 import { CATALOGO_BASE, srcDeImagen } from '../factory.js';
+import { esAdmin } from '../firebase/roles.js';
 import '../styles/admin.css';
 
 const repo = new ProductoRepository();
@@ -57,11 +58,16 @@ export default function Admin() {
       if (!repo.remoto) {
         await abrirPanel();
       } else {
-        // Con Firebase: pedir inicio de sesión
-        cancelarAuth = adapter.alCambiarSesion((sesion) => {
+        // Con Firebase: pedir inicio de sesión + rol de administrador
+        cancelarAuth = adapter.alCambiarSesion(async (user) => {
           if (!activo) return;
-          if (sesion) abrirPanel();
-          else { setPanel(false); setMostrarLogin(true); }
+          if (await esAdmin(user)) {
+            await abrirPanel();
+          } else {
+            setPanel(false);
+            setMostrarLogin(true); // sin sesión: login; con sesión pero sin rol: aviso
+            setErrorLogin(user ? 'Tu cuenta no tiene rol de administrador.' : '');
+          }
         });
       }
     })();

@@ -1,0 +1,125 @@
+/* Animaciones "estilo perfumes": entrada suave, flotación de frascos,
+ * brillo dorado, mist y pulso. Paleta original sin cambios.
+ * Se desactiva con prefers-reduced-motion. */
+
+@keyframes perfume-rise {
+  from { opacity: 0; transform: translateY(24px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes perfume-float {
+  0%, 100% { transform: translateY(0) rotate(-1deg); }
+  50%      { transform: translateY(-12px) rotate(1deg); }
+}
+
+@keyframes perfume-shimmer {
+  0%   { background-position: -160% 0; }
+  100% { background-position: 160% 0; }
+}
+
+@keyframes perfume-pulse {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.14); }
+}
+
+@keyframes perfume-mist {
+  0%   { opacity: 0; transform: translate(-50%, 8px) scale(0.9); }
+  30%  { opacity: 0.8; }
+  100% { opacity: 0; transform: translate(-50%, -28px) scale(1.15); }
+}
+
+/* Entrada escalonada del catálogo y de las tarjetas */
+.producto,
+.tarjeta,
+.carrito,
+.admin-form,
+.admin-tabla,
+.contacto-datos,
+.contacto-form,
+.hero {
+  animation: perfume-rise 0.5s ease backwards;
+}
+
+.catalogo > .producto:nth-child(1)  { animation-delay: 0.02s; }
+.catalogo > .producto:nth-child(2)  { animation-delay: 0.06s; }
+.catalogo > .producto:nth-child(3)  { animation-delay: 0.10s; }
+.catalogo > .producto:nth-child(4)  { animation-delay: 0.14s; }
+.catalogo > .producto:nth-child(5)  { animation-delay: 0.18s; }
+.catalogo > .producto:nth-child(6)  { animation-delay: 0.22s; }
+.catalogo > .producto:nth-child(7)  { animation-delay: 0.26s; }
+.catalogo > .producto:nth-child(8)  { animation-delay: 0.30s; }
+.catalogo > .producto:nth-child(n+9) { animation-delay: 0.34s; }
+
+/* Frascos: flotación suave + elevación al pasar el ratón */
+.producto { position: relative; overflow: hidden; }
+.producto-img img {
+  animation: perfume-float 6s ease-in-out infinite;
+  transition: transform 0.35s ease, filter 0.35s ease;
+  will-change: transform;
+}
+.hero-logo {
+  animation: perfume-float 5.5s ease-in-out infinite;
+}
+.producto:hover .producto-img img {
+  animation-play-state: paused;
+  transform: translateY(-10px) scale(1.06);
+  filter: drop-shadow(0 10px 16px rgba(212, 175, 98, 0.45));
+}
+
+/* Barrido dorado ("mist") sobre la tarjeta al pasar el ratón */
+.producto::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(120deg, transparent 0%, rgba(212, 175, 98, 0.14) 50%, transparent 100%);
+  transform: translateX(-130%);
+  transition: transform 0.6s ease;
+}
+.producto:hover::after { transform: translateX(130%); }
+
+/* Mist ambiental sutil en el hero */
+.hero { position: relative; overflow: hidden; }
+.hero::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  width: 120px;
+  height: 18px;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(245, 230, 200, 0.25), transparent 70%);
+  animation: perfume-mist 4.5s ease-in-out infinite;
+}
+
+/* Botones: brillo dorado al pasar el ratón */
+.boton, button {
+  transition: background-color 0.2s, transform 0.1s, box-shadow 0.2s;
+}
+.boton:hover, button:hover {
+  box-shadow: 0 6px 18px rgba(212, 175, 98, 0.35);
+}
+button:not(:disabled):active, .boton:active { transform: scale(0.97); }
+
+.boton::after, button::after { content: none; }
+
+/* Contador del carrito pulsa al cambiar (remount con key en React) */
+#contador {
+  display: inline-block;
+  animation: perfume-pulse 0.4s ease;
+  color: var(--color-marca);
+}
+
+/* Enlaces de navegación: pequeño realce */
+nav a { transition: border-color 0.2s, color 0.2s, transform 0.15s; }
+nav a:hover { transform: translateY(-1px); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .producto-img img, .hero-logo { animation: none !important; }
+}

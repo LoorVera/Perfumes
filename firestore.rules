@@ -1,12 +1,21 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Productos: todos leen; solo el administrador escribe.
-    // CAMBIA el correo por el del usuario administrador de Firebase Auth.
+    // Un usuario es admin si tiene claim `admin: true`, claim `role: 'admin'`,
+    // o su correo coincide. Claims se otorgan con `npm run set-admin`.
+    // Fallback por correo: CAMBIA por el administrador de Firebase Auth.
+    function esAdmin() {
+      return request.auth != null && (
+        request.auth.token.admin == true ||
+        request.auth.token.role == 'admin' ||
+        request.auth.token.email == 'andresloorvera1@gmail.com'
+      );
+    }
+
+    // Productos: todos leen; solo el rol admin escribe.
     match /productos/{productoId} {
       allow read: if true;
-      allow write: if request.auth != null
-                   && request.auth.token.email == 'andresloorvera1@gmail.com';
+      allow write: if esAdmin();
     }
   }
 }

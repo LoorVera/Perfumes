@@ -24,7 +24,7 @@ export default function Navbar() {
             <li><NavLink to="/contactos">Contacto</NavLink></li>
           )}
           {enProductos && !enAdmin && (
-            <li>Carrito (<span id="contador">{cantidadTotal}</span>)</li>
+            <li>Carrito (<span id="contador" key={cantidadTotal}>{cantidadTotal}</span>)</li>
           )}
         </ul>
       </nav>

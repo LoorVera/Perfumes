@@ -78,6 +78,17 @@ Sin claves de Firebase reales la app arranca en **modo local**: usa `localStorag
 5. **Storage**: crea el bucket. Las imágenes se suben a la carpeta `productos-img`.
 6. **Reglas**: publica `firestore.rules` y `storage.rules` (Consola o Firebase CLI `firebase deploy --only firestore:rules,storage`). Revisa el correo de administrador en ambos archivos.
 
+### Rol de administrador
+
+Un usuario autenticado es **admin** si tiene el custom claim `admin: true`, el claim `role: 'admin'`, o su correo coincide con `VITE_FIREBASE_ADMIN_EMAIL` / el correo en `firestore.rules` y `storage.rules` (`src/firebase/roles.js` `esAdmin`). La UI de `/admin` solo se muestra a admins, y las reglas de Firestore/Storage son la garantía real. Otorga el rol con credenciales de administrador de Firebase:
+
+```bash
+GOOGLE_APPLICATION_CREDENTIALS=ruta/a/service-account.json \
+FIREBASE_PROJECT_ID=tu-proyecto npm run set-admin -- admin@ejemplo.com
+```
+
+El admin debe **cerrar sesión y volver a entrar** para refrescar el token. Con `role: 'admin'` o `admin: true`, el correo exacto ya no es necesario. Cambia igualmente `andresloorvera1@gmail.com` en `firestore.rules` / `storage.rules` por tu admin si usas el fallback por correo.
+
 ### Sembrar Firestore (opcional)
 
 Con credenciales de administrador de Firebase (`GOOGLE_APPLICATION_CREDENTIALS`, clave de cuenta de servicio; nunca se sube al repo):
@@ -99,6 +110,7 @@ npx firebase-tools deploy
 - `npm run build` — build de producción en `dist/`
 - `npm run preview` — previsualizar el build
 - `npm run seed` — sembrar Firestore con los productos iniciales
+- `npm run set-admin -- correo@dominio.com` — otorgar rol admin (custom claims)
 
 ## Estructura
 
@@ -110,13 +122,15 @@ src/
   adapter.js               Adapter: WhatsApp + localStorage; NUMERO_WHATSAPP
   db.js                    ProductoRepository + FirebaseAdapter + LocalAdapter
   firebase/config.js       inicialización Firebase (Firestore/Auth/Storage)
+  firebase/roles.js        rol admin (custom claims admin/role + correo)
   context/CartContext.jsx  carrito (Observer en React) + persistencia
   layout/                  Navbar, Footer, Layout
   components/ProductCard.jsx
   pages/                   Home, Productos, Contactos, Admin
-  styles/                  style.css, contacto.css, admin.css
+  styles/                  style.css, contacto.css, admin.css + animations.css
 public/img/                Logo + imágenes de perfumes (sin cambios)
 scripts/seed.mjs           siembra Firestore con firebase-admin
+scripts/set-admin.mjs      otorga rol admin (custom claims) con firebase-admin
 firebase.json              configuración Firebase (Hosting + reglas)
 firestore.rules            seguridad Firestore
 storage.rules              seguridad Storage
