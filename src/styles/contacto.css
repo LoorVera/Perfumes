@@ -1,0 +1,52 @@
+/* Estilos propios de Contacto. Se carga después de style.css y usa sus variables. */
+
+.contacto-intro{
+    max-width: 600px;
+    margin: 0 auto 2rem;
+}
+
+.contacto-grid{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: var(--espacio);
+    text-align: left;
+}
+
+.contacto-datos,
+.contacto-form{
+    background: var(--color-tarjeta);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio);
+    box-shadow: var(--sombra);
+    padding: 1.75rem;
+}
+
+.contacto-datos{
+    border-left: 5px solid var(--color-marca);
+}
+.contacto-datos dt{
+    margin-top: 1rem;
+    color: var(--color-marca);
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+.contacto-datos dd{
+    margin: 0;
+}
+
+.contacto-form{
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    border-top: 5px solid var(--color-marca);
+}
+.contacto-form label{
+    color: var(--color-titulo);
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+.contacto-form textarea{
+    min-height: 120px;
+    resize: vertical;
+}

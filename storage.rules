@@ -1,0 +1,12 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Imágenes de productos: público para leer; solo el administrador sube y borra.
+    // CAMBIA el correo por el del usuario administrador de Firebase Auth.
+    match /productos-img/{archivo=**} {
+      allow read: if true;
+      allow write: if request.auth != null
+                   && request.auth.token.email == 'andresloorvera1@gmail.com';
+    }
+  }
+}

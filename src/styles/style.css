@@ -1,0 +1,286 @@
+:root{
+    --color-fondo: #0A0A0A;        /* fondo general, encabezado y pie */
+    --color-marca: #D4AF62;        /* nombre de marca y botones principales */
+    --color-titulo: #F5E6C8;       /* títulos */
+    --color-texto: #FFFFFF;        /* texto normal */
+    --color-tarjeta: #252525;      /* tarjetas de productos */
+    --color-borde: #8B7355;        /* bordes y detalles */
+    --color-sobre-marca: #0A0A0A;  /* texto sobre botones dorados */
+
+    --fuente: "Georgia", "Times New Roman", serif;
+    --fuente-ui: "Segoe UI", Arial, sans-serif;
+    --radio: 10px;
+    --sombra: 0 4px 14px rgba(0, 0, 0, 0.5);
+    --espacio: 1.25rem;
+    --ancho-max: 1100px;
+}
+
+*{
+    box-sizing: border-box;
+}
+
+body{
+    margin: 0;
+    font-family: var(--fuente-ui);
+    color: var(--color-texto);
+    background-color: var(--color-fondo);
+    line-height: 1.6;
+}
+
+h1, h2, h3{
+    font-family: var(--fuente);
+    color: var(--color-titulo);
+    margin-top: 0;
+}
+
+/* ---------- Cabecera y navegación ---------- */
+header{
+    background-color: var(--color-fondo);
+    padding: 1rem var(--espacio);
+    border-bottom: 1px solid var(--color-borde);
+}
+nav ul{
+    list-style: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    padding: 0;
+    margin: 0;
+}
+nav a{
+    color: var(--color-titulo);
+    text-decoration: none;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    font-size: 0.9rem;
+    padding-bottom: 2px;
+    border-bottom: 2px solid transparent;
+    transition: border-color 0.2s, color 0.2s;
+}
+nav a:hover{
+    color: var(--color-marca);
+    border-bottom-color: var(--color-marca);
+}
+nav a.logo{
+    display: block;
+    padding: 0;
+    border-bottom: none;
+}
+nav a.logo img{
+    display: block;
+    height: 56px;
+    width: 56px;
+    border-radius: 50%;
+    border: 2px solid var(--color-marca);
+}
+nav li:last-child:not(:has(a)){
+    color: var(--color-marca);
+    font-size: 0.9rem;
+}
+
+main{
+    max-width: var(--ancho-max);
+    margin: 0 auto;
+    padding: 2rem var(--espacio);
+    text-align: center;
+}
+
+/* ---------- Botones ---------- */
+button, .boton{
+    display: inline-block;
+    background-color: var(--color-marca);
+    color: var(--color-sobre-marca);
+    font-weight: 600;
+    padding: 0.6rem 1.4rem;
+    border: none;
+    border-radius: var(--radio);
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 1rem;
+    text-decoration: none;
+    transition: background-color 0.2s, transform 0.1s;
+}
+button:hover, .boton:hover{
+    background-color: var(--color-titulo);
+}
+button:active, .boton:active{
+    transform: scale(0.97);
+}
+
+/* ---------- Home ---------- */
+.hero{
+    background: linear-gradient(135deg, var(--color-tarjeta), var(--color-fondo));
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio);
+    padding: 3rem var(--espacio);
+    box-shadow: var(--sombra);
+}
+.hero h1{
+    color: var(--color-marca);
+    font-size: clamp(2rem, 5vw, 3.2rem);
+}
+.hero p{
+    max-width: 600px;
+    margin: 0 auto 1.5rem;
+}
+.hero-logo{
+    display: block;
+    width: 180px;
+    height: 180px;
+    margin: 0 auto 1rem;
+    border-radius: 50%;
+    border: 2px solid var(--color-marca);
+    box-shadow: var(--sombra);
+}
+
+.seccion{
+    margin-top: 3rem;
+}
+.rejilla{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: var(--espacio);
+}
+.tarjeta{
+    background: var(--color-tarjeta);
+    border: 1px solid var(--color-borde);
+    border-top: 4px solid var(--color-marca);
+    border-radius: var(--radio);
+    box-shadow: var(--sombra);
+    padding: var(--espacio);
+    text-align: left;
+    margin: 0;
+}
+.tarjeta h3{
+    color: var(--color-titulo);
+}
+.tarjeta p{
+    margin-bottom: 0;
+}
+.cifras .tarjeta{
+    text-align: center;
+}
+.cifras strong{
+    display: block;
+    font-family: var(--fuente);
+    font-size: 2.2rem;
+    color: var(--color-marca);
+}
+.opinion{
+    font-style: italic;
+}
+.opinion footer{
+    margin-top: 0.75rem;
+    font-style: normal;
+    color: var(--color-marca);
+    font-weight: 600;
+    background: none;
+    border: none;
+    padding: 0;
+}
+
+/* ---------- Catálogo y carrito ---------- */
+.catalogo{
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: var(--espacio);
+    margin: 1.5rem 0 3rem;
+}
+.producto{
+    background: var(--color-tarjeta);
+    border: 2px solid var(--color-borde);
+    border-radius: var(--radio);
+    box-shadow: var(--sombra);
+    padding: var(--espacio);
+    transition: transform 0.2s;
+}
+.producto-img{
+    height: 220px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.75rem;
+}
+.producto-img img{
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.5));
+}
+.producto:hover{
+    transform: translateY(-4px);
+}
+.producto h3{
+    margin-bottom: 0.25rem;
+}
+.producto p{
+    margin: 0.25rem 0;
+}
+.producto strong{
+    color: var(--color-marca);
+    font-size: 1.2rem;
+}
+.producto button{
+    margin-top: 0.5rem;
+}
+
+.carrito{
+    max-width: 440px;
+    margin: 0 auto;
+    background: var(--color-tarjeta);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio);
+    box-shadow: var(--sombra);
+    padding: var(--espacio);
+}
+.carrito ul{
+    list-style: none;
+    padding: 0;
+}
+.carrito li{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.4rem 0;
+    border-bottom: 1px solid var(--color-borde);
+}
+.carrito li button{
+    padding: 0.1rem 0.7rem;
+}
+.carrito form{
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+/* ---------- Formularios ---------- */
+input, textarea{
+    font-family: inherit;
+    font-size: 1rem;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio);
+    background: var(--color-fondo);
+    color: var(--color-texto);
+}
+input:focus, textarea:focus{
+    outline: 2px solid var(--color-marca);
+    border-color: var(--color-marca);
+}
+
+/* ---------- Pie ---------- */
+.pie{
+    text-align: center;
+    padding: 1.5rem var(--espacio);
+    background: var(--color-fondo);
+    color: var(--color-titulo);
+    font-size: 0.9rem;
+    border-top: 1px solid var(--color-borde);
+}
+
+@media (max-width: 600px){
+    nav ul{ gap: 0.8rem; }
+    .hero{ padding: 2rem var(--espacio); }
+}
