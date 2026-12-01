@@ -1,18 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { ProductoRepository } from '../db.js';
 import { CATALOGO_BASE, srcDeImagen } from '../factory.js';
-import { esAdmin } from '../firebase/roles.js';
+import { esAdmin, adminCredentialsMatch } from '../firebase/roles.js';
 import '../styles/admin.css';
 
 const repo = new ProductoRepository();
-const FORM_VACIO = { id: '', nombre: '', precio: '', notas: '', tipo: 'hombre' };
+const FORM_VACIO = { id: '', nombre: '', precio: '', notas: '', tipo: 'hombre', imagen: '' };
 
 /* Página de administración: alta, edición y baja de productos.
  * Con Firebase exige iniciar sesión (Firebase Auth); sin Firebase abre el panel directo. */
 export default function Admin() {
   const adapter = repo.adapter;
+  const navigate = useNavigate();
 
-  const [mostrarLogin, setMostrarLogin] = useState(false);
+  const [mostrarLogin, setMostrarLogin] = useState(true); // panel oculto hasta inicio de sesión admin
   const [panel, setPanel] = useState(false);
   const [estado, setEstado] = useState('');
   const [salirVisible, setSalirVisible] = useState(false);
@@ -21,9 +23,6 @@ export default function Admin() {
   const [productos, setProductos] = useState([]);
   const [form, setForm] = useState(FORM_VACIO);
   const [editando, setEditando] = useState(false);
-  const [imagenActual, setImagenActual] = useState(''); // ruta o URL de la imagen en edición
-  const [nuevaImagen, setNuevaImagen] = useState(null); // { blob, dataUrl } si se eligió un archivo
-  const [vista, setVista] = useState(''); // vista previa
   const [guardando, setGuardando] = useState(false);
 
   const loginRef = useRef(null);
@@ -55,21 +54,20 @@ export default function Admin() {
     let cancelarAuth = null;
 
     (async () => {
-      if (!repo.remoto) {
-        await abrirPanel();
-      } else {
-        // Con Firebase: pedir inicio de sesión + rol de administrador
-        cancelarAuth = adapter.alCambiarSesion(async (user) => {
-          if (!activo) return;
-          if (await esAdmin(user)) {
-            await abrirPanel();
-          } else {
-            setPanel(false);
-            setMostrarLogin(true); // sin sesión: login; con sesión pero sin rol: aviso
-            setErrorLogin(user ? 'Tu cuenta no tiene rol de administrador.' : '');
-          }
-        });
-      }
+      // Panel de admin oculto; solo se abre con inicio de sesión admin.
+      // Con Firebase: correo + contraseña verificados por Firebase Auth + rol admin (`esAdmin`).
+      // Caso contrario: no admin -> panel oculto; usuario normal.
+      cancelarAuth = adapter.alCambiarSesion(async (user) => {
+        if (!activo) return;
+        if (await esAdmin(user)) {
+          await abrirPanel();
+        } else {
+          setPanel(false); // ocultar panel admin
+          setMostrarLogin(true);
+          setErrorLogin(user ? 'Correo o contraseña de admin incorrectos: eres usuario normal.' : '');
+          if (user) navigate('/'); // no admin -> usuario normal, fuera del panel admin
+        }
+      });
     })();
 
     return () => {
@@ -89,9 +87,6 @@ export default function Admin() {
 
   function limpiarFormulario() {
     setForm(FORM_VACIO);
-    setImagenActual('');
-    setNuevaImagen(null);
-    setVista('');
     setEditando(false);
   }
 
@@ -99,10 +94,33 @@ export default function Admin() {
     e.preventDefault();
     setErrorLogin('');
     const d = new FormData(e.target);
-    try {
-      await adapter.iniciarSesion(String(d.get('correo') ?? '').trim(), String(d.get('clave') ?? ''));
+    const correo = String(d.get('correo') ?? '').trim();
+    const clave = String(d.get('clave') ?? '');
+
+    // Modo local sin Firebase: correo + contraseña de admin -> entra; caso contrario usuario normal.
+    if (!repo.remoto) {
       e.target.reset();
-      // onAuthStateChanged abre el panel
+      if (adminCredentialsMatch(correo, clave)) {
+        await abrirPanel();
+      } else {
+        setPanel(false);
+        navigate('/');
+      }
+      return;
+    }
+
+    try {
+      await adapter.iniciarSesion(correo, clave); // Firebase verifica correo + contraseña
+      e.target.reset();
+      const user = adapter.auth?.currentUser ?? null;
+      if (await esAdmin(user)) {
+        // correo + contraseña de admin -> panel admin
+        await abrirPanel();
+      } else {
+        // caso contrario: usuario normal; panel admin oculto
+        setPanel(false);
+        navigate('/');
+      }
     } catch {
       setErrorLogin('Correo o contraseña incorrectos.');
     }
@@ -113,34 +131,16 @@ export default function Admin() {
     window.location.reload();
   }
 
-  async function onArchivoChange(e) {
-    const archivo = e.target.files?.[0];
-    if (!archivo) return;
-    try {
-      const reducida = await reducirImagen(archivo);
-      setNuevaImagen(reducida);
-      setVista(reducida.dataUrl);
-    } catch (err) {
-      window.alert(err.message);
-      e.target.value = '';
-    }
-  }
-
   async function guardar(e) {
     e.preventDefault();
     setGuardando(true);
     try {
-      let imagen = imagenActual;
-      if (nuevaImagen) {
-        // Firebase guarda el archivo en Storage y devuelve su URL; el modo local guarda la imagen embebida
-        imagen = repo.remoto ? await adapter.subirImagen(nuevaImagen.blob) : nuevaImagen.dataUrl;
-      }
       const producto = {
         nombre: form.nombre.trim(),
         precio: parseFloat(form.precio),
         notas: form.notas.trim(),
         tipo: form.tipo,
-        imagen,
+        imagen: form.imagen.trim(), // URL de imagen (http(s) o ruta /img/...); sin subida de archivo
       };
       if (form.id) producto.id = form.id; // sin id, la base asigna uno nuevo
       await repo.guardar(producto);
@@ -160,10 +160,8 @@ export default function Admin() {
       precio: String(p.precio ?? ''),
       notas: p.notas ?? '',
       tipo: p.tipo ?? 'hombre',
+      imagen: p.imagen ?? '',
     });
-    setImagenActual(p.imagen || '');
-    setNuevaImagen(null);
-    setVista(p.imagen ? srcDeImagen(p.imagen) : '');
     setEditando(true);
   }
 
@@ -208,8 +206,22 @@ export default function Admin() {
               <option value="unisex">Unisex</option>
             </select>
           </label>
-          <label>Imagen <input name="archivo" type="file" accept="image/*" onChange={onArchivoChange} /></label>
-          <img id="vista-previa" alt="" hidden={!vista} src={vista || undefined} />
+          <label>Imagen URL
+            <input
+              name="imagen"
+              type="text"
+              inputMode="url"
+              placeholder="https://... o /img/perfumes/aqua-noir.png"
+              value={form.imagen}
+              onChange={(e) => setForm({ ...form, imagen: e.target.value })}
+            />
+          </label>
+          <img
+            id="vista-previa"
+            alt=""
+            hidden={!form.imagen}
+            src={form.imagen ? srcDeImagen(form.imagen) : undefined}
+          />
           <div className="admin-botones">
             <button type="submit" disabled={guardando}>Guardar</button>
             <button type="button" id="cancelar" hidden={!editando} onClick={limpiarFormulario}>Cancelar edición</button>
@@ -238,23 +250,4 @@ export default function Admin() {
       </div>
     </>
   );
-}
-
-// Reduce la foto antes de guardarla
-function reducirImagen(archivo, max = 600) {
-  return new Promise((resolver, rechazar) => {
-    const url = URL.createObjectURL(archivo);
-    const img = new Image();
-    img.onload = () => {
-      const escala = Math.min(1, max / Math.max(img.width, img.height));
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.round(img.width * escala);
-      canvas.height = Math.round(img.height * escala);
-      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-      URL.revokeObjectURL(url);
-      canvas.toBlob((blob) => resolver({ blob, dataUrl: canvas.toDataURL('image/png') }), 'image/png');
-    };
-    img.onerror = () => rechazar(new Error('No se pudo leer la imagen'));
-    img.src = url;
-  });
 }

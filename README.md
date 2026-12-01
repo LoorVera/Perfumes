@@ -13,7 +13,7 @@ Tienda de fragancias ("R-Factoria Perfumes", español). Páginas:
 - **/productos** (`Productos`): catálogo de perfumes + carrito + envío del pedido por **WhatsApp** (`wa.me`, número `593939779793`, configurable con `VITE_WHATSAPP_NUMBER`). El carrito persiste en `localStorage` (`carrito-perfumes`).
 - **/contactos** (`Contactos`): información de contacto + formulario por correo (`mailto`).
 - **/login** (`Login`): **inicio de sesión para usuarios** con Firebase Auth (email/contraseña) + **registro**; el administrador puede entrar aquí o en `/admin`.
-- **/admin** (`Admin`): **login de administrador** (Firebase Auth + rol admin) y alta, edición y baja de productos, subida de imágenes. Tiempo real con `onSnapshot`.
+- **/admin** (`Admin`): **panel admin oculto**; solo se abre con inicio de sesión. Con Firebase, correo + contraseña verificados por Firebase Auth + rol admin (`esAdmin`); si no coincide, eres **usuario normal**. Alta, edición y baja de productos; **imagen por URL** (`http(s)://...` o `/img/...`, sin subida de archivo). Tiempo real con `onSnapshot`.
 
 Categorías de producto: `hombre`, `mujer`, `unisex`. Cada categoría define su familia con una **Abstract Factory** (`src/factory.js`): `PerfumeHombreFactory`, `PerfumeMujerFactory`, `PerfumeUnisexFactory`, produciendo `Perfume` + `Envase`
 (`Frasco rectangular #8B7355`, `Frasco curvo #D4AF62`, `Frasco cilíndrico #F5E6C8`).
@@ -58,7 +58,7 @@ cp .env.example .env.local   # y rellena tus claves de Firebase
 npm run dev
 ```
 
-Sin claves de Firebase reales la app arranca en **modo local**: usa `localStorage`, siembra los 6 productos iniciales y no exige login en `/admin` (igual que el modo local del sitio original).
+Sin claves de Firebase reales la app arranca en **modo local**: usa `localStorage`, siembra los 6 productos iniciales. `/admin` sigue oculto y, sin Firebase, pide correo + contraseña admin (`VITE_FIREBASE_ADMIN_EMAIL` + `VITE_FIREBASE_ADMIN_PASSWORD`, no se commitean); si no coincide, eres usuario normal.
 
 ## Configurar Firebase
 
@@ -76,7 +76,7 @@ Sin claves de Firebase reales la app arranca en **modo local**: usa `localStorag
    Las claves web de Firebase son públicas por diseño; la seguridad la dan las **reglas**.
 3. **Firestore**: crea la base de datos (modo producción). La colección `productos` se siembra con `npm run seed` o se crea desde `/admin`.
 4. **Firebase Auth**: habilita *Email/Password* y crea el usuario administrador (`Authentication > Users > Add user`, "Auto Confirm"). Usa ese mismo correo en `VITE_FIREBASE_ADMIN_EMAIL` y en `firestore.rules` / `storage.rules`.
-5. **Storage**: crea el bucket. Las imágenes se suben a la carpeta `productos-img`.
+5. **Storage**: (opcional) crea el bucket. El panel admin usa **URLs de imagen**; no sube archivos. `FirebaseAdapter.subirImagen` queda disponible pero no se usa desde `/admin`.
 6. **Reglas**: publica `firestore.rules` y `storage.rules` (Consola o Firebase CLI `firebase deploy --only firestore:rules,storage`). Revisa el correo de administrador en ambos archivos.
 
 ### Rol de administrador
