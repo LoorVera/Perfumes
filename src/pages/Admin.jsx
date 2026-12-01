@@ -186,7 +186,7 @@ export default function Admin() {
         <label>Correo <input name="correo" type="email" required autoComplete="username" /></label>
         <label>Contraseña <input name="clave" type="password" required autoComplete="current-password" /></label>
         <p id="error-login" className="admin-error" hidden={!errorLogin}>{errorLogin}</p>
-        <button type="submit">Entrar</button>
+        <button type="submit">Iniciar sesión</button>
       </form>
 
       <div id="panel" hidden={!panel}>

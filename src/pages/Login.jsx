@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import '../styles/login.css';
 
 /* Inicio de sesión para usuarios (Firebase Auth email/contraseña) + registro.
- * El administrador puede entrar aquí o en /admin (que exige rol admin). */
+ * Sin enlaces aparte al panel admin: el acceso es solo con Iniciar sesión. */
 export default function Login() {
   const { iniciarSesion, registrar } = useAuth();
   const navigate = useNavigate();
@@ -81,20 +81,17 @@ export default function Login() {
         <p className="admin-error" hidden={!error}>{error}</p>
 
         <button type="submit" disabled={enviando}>
-          {modo === 'registro' ? 'Crear cuenta' : 'Entrar'}
+          {modo === 'registro' ? 'Crear cuenta' : 'Iniciar sesión'}
         </button>
 
         <p className="login-switch">
           {modo === 'registro' ? (
-            <>¿Ya tienes cuenta? <button type="button" className="link" onClick={() => { setModo('login'); setError(''); }}>Inicia sesión</button></>
+            <>¿Ya tienes cuenta? <button type="button" className="link" onClick={() => { setModo('login'); setError(''); }}>Iniciar sesión</button></>
           ) : (
             <>¿No tienes cuenta? <button type="button" className="link" onClick={() => { setModo('registro'); setError(''); }}>Regístrate</button></>
           )}
         </p>
 
-        <p className="login-admin">
-          Administrador: <Link to="/admin">entrar al panel admin</Link>
-        </p>
       </form>
     </div>
   );
