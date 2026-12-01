@@ -1,0 +1,34 @@
+.login-page {
+  display: flex;
+  justify-content: center;
+  padding: 2rem var(--espacio);
+}
+
+.login-form {
+  width: 100%;
+  max-width: 440px;
+  margin: 0;
+}
+
+.login-form h1 { color: var(--color-marca); }
+
+.login-switch,
+.login-admin {
+  text-align: center;
+  font-size: 0.95rem;
+  color: var(--color-titulo);
+}
+
+.login-form button.link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--color-marca);
+  text-decoration: underline;
+  cursor: pointer;
+  font-size: inherit;
+  box-shadow: none;
+}
+.login-form button.link:hover { background: none; color: var(--color-titulo); box-shadow: none; }
+
+.login-admin a { color: var(--color-marca); }

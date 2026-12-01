@@ -9,10 +9,11 @@ El proyecto es una reescritura del sitio original `https://github.com/LoorVera/P
 
 Tienda de fragancias ("R-Factoria Perfumes", español). Páginas:
 
-- **/** (`Home`): hero, cifras, familias olfativas (Amaderadas, Florales, Cítricas, Orientales), ¿por qué elegirnos?, testimonios.
+- **/** (`Home`): hero, cifras, familias olfativas (Amaderadas, Florales, Cítricas, Orientales), ¿por qué elegirnos?, testimonios. **Botón flotante** (`.fab`) que muestra/oculta la lista de productos sin salir de Home.
 - **/productos** (`Productos`): catálogo de perfumes + carrito + envío del pedido por **WhatsApp** (`wa.me`, número `593939779793`, configurable con `VITE_WHATSAPP_NUMBER`). El carrito persiste en `localStorage` (`carrito-perfumes`).
 - **/contactos** (`Contactos`): información de contacto + formulario por correo (`mailto`).
-- **/admin** (`Admin`): alta, edición y baja de productos, subida de imágenes y **login con Firebase Auth** (correo/contraseña). Tiempo real con `onSnapshot`.
+- **/login** (`Login`): **inicio de sesión para usuarios** con Firebase Auth (email/contraseña) + **registro**; el administrador puede entrar aquí o en `/admin`.
+- **/admin** (`Admin`): **login de administrador** (Firebase Auth + rol admin) y alta, edición y baja de productos, subida de imágenes. Tiempo real con `onSnapshot`.
 
 Categorías de producto: `hombre`, `mujer`, `unisex`. Cada categoría define su familia con una **Abstract Factory** (`src/factory.js`): `PerfumeHombreFactory`, `PerfumeMujerFactory`, `PerfumeUnisexFactory`, produciendo `Perfume` + `Envase`
 (`Frasco rectangular #8B7355`, `Frasco curvo #D4AF62`, `Frasco cilíndrico #F5E6C8`).
@@ -124,10 +125,12 @@ src/
   firebase/config.js       inicialización Firebase (Firestore/Auth/Storage)
   firebase/roles.js        rol admin (custom claims admin/role + correo)
   context/CartContext.jsx  carrito (Observer en React) + persistencia
-  layout/                  Navbar, Footer, Layout
+  context/AuthContext.jsx  usuarios (Firebase Auth) + flag admin
+  layout/                  Navbar (logo a la izquierda, sin "Productos"), Footer, Layout
   components/ProductCard.jsx
-  pages/                   Home, Productos, Contactos, Admin
-  styles/                  style.css, contacto.css, admin.css + animations.css
+  components/ProductosPanel.jsx  catálogo + carrito + WhatsApp, tiempo real, reutilizable (Home + /productos)
+  pages/                   Home, Productos, Contactos, Admin, Login
+  styles/                  style.css, contacto.css, admin.css + animations.css + navbar.css + login.css
 public/img/                Logo + imágenes de perfumes (sin cambios)
 scripts/seed.mjs           siembra Firestore con firebase-admin
 scripts/set-admin.mjs      otorga rol admin (custom claims) con firebase-admin

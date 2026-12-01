@@ -11,6 +11,9 @@ import { ADMIN_EMAIL } from './config.js';
 export async function esAdmin(user) {
   if (!user) return false;
 
+  // Claims locales / explícitos (Firebase o usuario sintético)
+  if (user.admin === true || user.role === 'admin') return true;
+
   const email = (user.email || '').toLowerCase();
   if (ADMIN_EMAIL && email === ADMIN_EMAIL.toLowerCase()) return true;
 

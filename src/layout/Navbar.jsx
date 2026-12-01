@@ -1,32 +1,36 @@
-import { NavLink, Link, useLocation } from 'react-router-dom';
-import { useCart } from '../context/CartContext.jsx';
+import { NavLink, Link } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext.jsx';
 
 export default function Navbar() {
-  const { cantidadTotal } = useCart();
-  const location = useLocation();
-  const enAdmin = location.pathname.startsWith('/admin');
-  const enProductos = location.pathname.startsWith('/productos');
+  const { user, admin, cerrarSesion } = useAuth();
+
+  async function salir() {
+    await cerrarSesion();
+  }
 
   return (
     <header>
-      <nav>
-        <ul>
-          <li>
-            <Link className="logo" to="/">
-              <img src="/img/Logo.png" alt="R-Factoria Perfumes" />
-            </Link>
-          </li>
-          <li><NavLink to="/">Home</NavLink></li>
-          <li><NavLink to="/productos">Productos</NavLink></li>
-          {enAdmin ? (
-            <li><NavLink to="/admin">Admin</NavLink></li>
+      <nav className="navbar" aria-label="Principal">
+        {/* Logo a la izquierda, sin partes de navegación extra */}
+        <Link className="logo" to="/" aria-label="R-Factoria Perfumes · Inicio">
+          <img src="/img/Logo.png" alt="R-Factoria Perfumes" />
+        </Link>
+
+        <div className="nav-right">
+          <NavLink to="/contactos">Contacto</NavLink>
+          {admin && <NavLink to="/admin">Admin</NavLink>}
+
+          {user ? (
+            <>
+              <span className="nav-user" title={user.email || ''}>
+                {user.displayName || user.email || 'Cuenta'}
+              </span>
+              <button type="button" className="nav-logout" onClick={salir}>Cerrar sesión</button>
+            </>
           ) : (
-            <li><NavLink to="/contactos">Contacto</NavLink></li>
+            <NavLink to="/login" className="nav-login">Iniciar sesión</NavLink>
           )}
-          {enProductos && !enAdmin && (
-            <li>Carrito (<span id="contador" key={cantidadTotal}>{cantidadTotal}</span>)</li>
-          )}
-        </ul>
+        </div>
       </nav>
     </header>
   );

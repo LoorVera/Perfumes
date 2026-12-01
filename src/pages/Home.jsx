@@ -1,13 +1,15 @@
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
+import ProductosPanel from '../components/ProductosPanel.jsx';
 
 export default function Home() {
+  const [mostrarProductos, setMostrarProductos] = useState(false);
+
   return (
     <>
       <section className="hero">
         <img className="hero-logo" src="/img/Logo.png" alt="R-Factoria Perfumes" />
         <h1>R-Factoria Perfumes</h1>
         <p>Descubre fragancias que cuentan tu historia. Esencias seleccionadas, frascos con carácter y pedidos directos por WhatsApp.</p>
-        <Link className="boton" to="/productos">Ver catálogo</Link>
       </section>
 
       <section className="seccion cifras">
@@ -46,6 +48,26 @@ export default function Home() {
           <blockquote className="tarjeta opinion">“Cedro Intenso es elegante sin ser pesado. Lo recomiendo.”<footer>— Luis P.</footer></blockquote>
         </div>
       </section>
+
+      {mostrarProductos && (
+        <section id="productos-home" className="seccion productos-flotante">
+          <h2>Productos</h2>
+          <ProductosPanel />
+        </section>
+      )}
+
+      {/* Botón flotante en Home: muestra la lista de productos */}
+      <button
+        type="button"
+        className="fab"
+        onClick={() => setMostrarProductos((v) => !v)}
+        aria-expanded={mostrarProductos}
+        aria-controls="productos-home"
+        aria-label={mostrarProductos ? 'Ocultar productos' : 'Ver productos'}
+      >
+        <span aria-hidden="true">{mostrarProductos ? '×' : '✦'}</span>
+        <span className="fab-label">{mostrarProductos ? 'Ocultar productos' : 'Ver productos'}</span>
+      </button>
     </>
   );
 }

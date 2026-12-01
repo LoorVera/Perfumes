@@ -1,0 +1,134 @@
+/* Navbar: logo a la izquierda; sin "Productos"; acceso a usuario/admin a la derecha */
+
+header {
+  background-color: var(--color-fondo);
+  padding: 1rem var(--espacio);
+  border-bottom: 1px solid var(--color-borde);
+}
+
+.navbar {
+  max-width: var(--ancho-max);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.navbar .logo {
+  display: block;
+  padding: 0;
+  border-bottom: none;
+  flex: 0 0 auto;
+}
+
+.navbar .logo img {
+  display: block;
+  height: 56px;
+  width: 56px;
+  border-radius: 50%;
+  border: 2px solid var(--color-marca);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.navbar .logo:hover img {
+  transform: translateY(-1px) scale(1.03);
+  box-shadow: 0 6px 16px rgba(212, 175, 98, 0.35);
+}
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-left: auto;
+}
+
+.navbar a {
+  color: var(--color-titulo);
+  text-decoration: none;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  font-size: 0.9rem;
+  padding-bottom: 2px;
+  border-bottom: 2px solid transparent;
+  transition: border-color 0.2s, color 0.2s, transform 0.15s;
+}
+.navbar a:hover {
+  color: var(--color-marca);
+  border-bottom-color: var(--color-marca);
+  transform: translateY(-1px);
+}
+.navbar a.active {
+  color: var(--color-marca);
+  border-bottom-color: var(--color-marca);
+}
+
+.nav-user {
+  color: var(--color-titulo);
+  font-size: 0.9rem;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nav-login {
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  padding: 0.4rem 0.9rem !important;
+}
+.nav-login:hover { border-color: var(--color-marca); }
+
+.nav-logout {
+  padding: 0.4rem 0.9rem;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 600px) {
+  .navbar { gap: 0.8rem; }
+  .nav-right { gap: 0.6rem; }
+  .nav-user { display: none; }
+}
+
+/* Botón flotante (Home): muestra la lista de productos */
+.fab {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  border-radius: 999px;
+  padding: 0.85rem 1.25rem;
+  background-color: var(--color-marca);
+  color: var(--color-sobre-marca);
+  border: 1px solid var(--color-borde);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  animation: perfume-rise 0.5s ease backwards, perfume-pulse 3.2s ease-in-out infinite 1s;
+}
+.fab:hover {
+  background-color: var(--color-titulo);
+  transform: translateY(-3px) scale(1.03);
+  box-shadow: 0 14px 32px rgba(212, 175, 98, 0.4);
+}
+.fab:active { transform: scale(0.97); }
+
+.fab-label { font-size: 0.95rem; }
+
+@media (max-width: 600px) {
+  .fab { right: 1rem; bottom: 1rem; padding: 0.85rem; }
+  .fab-label { display: none; }
+}
+
+.productos-flotante {
+  scroll-margin-top: 90px;
+  margin-top: 3rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-borde);
+}
